@@ -14,11 +14,14 @@ const admissionSchema = new mongoose.Schema(
       lowercase: true,
       match: [/^\S+@\S+\.\S+$/, "Please provide a valid email address"],
     },
-    cnic: {
+    applicantCnic: {
       type: String,
       required: [true, "CNIC is required"],
       trim: true,
-      match: [/^\d{13}$/, "CNIC must be exactly 13 digits"],
+      match: [
+        /^\d{13}$/,
+        "Enter CNIC without - CNIC must be exactly 13 digits",
+      ],
     },
     matricObtainedMarks: {
       type: Number,
