@@ -1,0 +1,1 @@
+import Admission from "./admission.model.js";
