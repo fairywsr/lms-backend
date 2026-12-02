@@ -1,13 +1,13 @@
-import Admission from "./admission.model.js";
+import Admission from "./admissionModel.js";
 import { AsyncHandler } from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/apiResponse.js";
 import ErrorHandler from "../../utils/apiError.js";
 
-export const createAdmission = AsyncHandler(async (req, res, next) => {
+export const newAdmission = AsyncHandler(async (req, res, next) => {
   const {
     applicantName,
     applicantEmail,
-    cnic,
+    applicantCnic,
     matricObtainedMarks,
     matricTotalMarks,
     fscObtainedMarks,
@@ -18,7 +18,7 @@ export const createAdmission = AsyncHandler(async (req, res, next) => {
   if (
     !applicantName ||
     !applicantEmail ||
-    !cnic ||
+    !applicantCnic ||
     matricObtainedMarks === undefined ||
     matricTotalMarks === undefined ||
     fscObtainedMarks === undefined ||
@@ -28,7 +28,14 @@ export const createAdmission = AsyncHandler(async (req, res, next) => {
     return next(new ErrorHandler("All fields are required", 400));
   }
 
-  const cleanedCnic = String(cnic).replaceAll("-", "").trim();
+  const isApplicationAlreadyExist = await Admission.findOne({
+    $or: [{ applicantEmail }, { applicantCnic }],
+  });
+
+  if (isApplicationAlreadyExist) {
+    return next(new ErrorHandler(`Applicantion is in process please wait`));
+  }
+  const cleanedCnic = String(applicantCnic).replaceAll("-", "").trim();
   if (!/^\d{13}$/.test(cleanedCnic)) {
     return next(new ErrorHandler("CNIC must be exactly 13 digits", 400));
   }
@@ -59,7 +66,7 @@ export const createAdmission = AsyncHandler(async (req, res, next) => {
   const admission = await Admission.create({
     applicantName,
     applicantEmail,
-    cnic: cleanedCnic,
+    applicantCnic: cleanedCnic,
     matricObtainedMarks: matricObtained,
     matricTotalMarks: matricTotal,
     fscObtainedMarks: fscObtained,

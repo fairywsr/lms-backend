@@ -1,12 +1,19 @@
 import express from "express";
 import { config } from "dotenv";
 import { dbConnection } from "./src/database/db_connect.js";
+import admissionRouter from "./src/modules/admission/admissionRouter.js";
+import { errorMiddleware } from "./src/utils/apiError.js";
 config(".env");
 const app = express();
 const port = process.env.PORT || 3000;
-
+app.use(express.json());
 dbConnection();
 
+// all Apis
+
+app.use("/api/v1/admission", admissionRouter);
+
+app.use(errorMiddleware);
 app.listen(port, () => {
   console.log(`server is running on ${port}`);
 });
