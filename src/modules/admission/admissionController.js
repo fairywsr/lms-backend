@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Admission from "./admissionModel.js";
 import { AsyncHandler } from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/apiResponse.js";
@@ -87,6 +88,33 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
         admission,
         fscPercentage: Number(fscPercentage.toFixed(2)),
       },
+      message,
+    ),
+  );
+});
+
+export const applicationStatus = AsyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return next(new ErrorHandler("Invalid application ID", 400));
+  }
+
+  const admission = await Admission.findById(id);
+
+  if (!admission) {
+    return next(new ErrorHandler("Application not found", 404));
+  }
+
+  const message =
+    admission.eligibilityStatus === "not_eligible"
+      ? "You are not eligible"
+      : `Application status is ${admission.eligibilityStatus}`;
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      { eligibilityStatus: admission.eligibilityStatus },
       message,
     ),
   );

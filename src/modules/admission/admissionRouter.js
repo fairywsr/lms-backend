@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { newAdmission } from "./admissionController.js";
+import { applicationStatus, newAdmission } from "./admissionController.js";
 
 const admissionRouter = Router();
-admissionRouter.post("/new-admission", newAdmission);
+admissionRouter.post("/admission-apply", newAdmission);
+admissionRouter.get("/my-application/:id", applicationStatus);
 export default admissionRouter;

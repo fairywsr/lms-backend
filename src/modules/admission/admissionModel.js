@@ -65,7 +65,7 @@ const admissionSchema = new mongoose.Schema(
     },
     eligibilityStatus: {
       type: String,
-      enum: ["pending", "eligible", "not_eligible"],
+      enum: ["pending", "approve", "reject", "eligible", "not_eligible"],
       default: "pending",
       lowercase: true,
       trim: true,
