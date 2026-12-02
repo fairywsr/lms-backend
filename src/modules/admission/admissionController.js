@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Admission from "./admissionModel.js";
 import { AsyncHandler } from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/apiResponse.js";
-import ErrorHandler from "../../utils/apiError.js";
+import ErrorHandler, { errorMiddleware } from "../../utils/apiError.js";
 
 export const newAdmission = AsyncHandler(async (req, res, next) => {
   const {
@@ -111,11 +111,31 @@ export const applicationStatus = AsyncHandler(async (req, res, next) => {
       ? "You are not eligible"
       : `Application status is ${admission.eligibilityStatus}`;
 
-  return res.status(200).json(
-    new ApiResponse(
-      200,
-      { eligibilityStatus: admission.eligibilityStatus },
-      message,
-    ),
-  );
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { eligibilityStatus: admission.eligibilityStatus },
+        message,
+      ),
+    );
+});
+
+export const allAdmissions = AsyncHandler(async (req, res, next) => {
+  const admissions = await Admission.find().sort({ createdAt: -1 });
+
+  if (admissions.length === 0) {
+    return next(new ErrorHandler("Admissions not found", 404));
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { admissions },
+        "All admissions fetched successfully",
+      ),
+    );
 });
