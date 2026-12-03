@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Admission from "./admissionModel.js";
 import { AsyncHandler } from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/apiResponse.js";
-import ErrorHandler, { errorMiddleware } from "../../utils/apiError.js";
+import ErrorHandler from "../../utils/apiError.js";
 
 export const newAdmission = AsyncHandler(async (req, res, next) => {
   const {
@@ -137,5 +137,51 @@ export const allAdmissions = AsyncHandler(async (req, res, next) => {
         { admissions },
         "All admissions fetched successfully",
       ),
+    );
+});
+
+export const admissionDetails = AsyncHandler(async (req, res, next) => {
+  const { id } = req.body;
+  const admissionDetail = await Admission.findOne(id);
+
+  if (!admissionDetail) {
+    return next(new ErrorHandler("application not found", 404));
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { admissionDetail },
+        "Application details fetched successfully",
+      ),
+    );
+});
+
+export const updateApplication = AsyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+  console.log(id);
+  if (!id) {
+    return next(new ErrorHandler("id not found", 404));
+  }
+  const application = await Admission.findByIdAndUpdate(
+    id,
+    { $set: req.body },
+    {
+      runValidators: true,
+      new: true,
+    },
+  );
+
+  if (!application) {
+    return next(new ErrorHandler("application not found", 404));
+  }
+  console.log(application);
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, { application }, "Application updated successfully"),
     );
 });
