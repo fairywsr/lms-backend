@@ -3,6 +3,7 @@ import { config } from "dotenv";
 import { dbConnection } from "./src/database/db_connect.js";
 import admissionRouter from "./src/modules/admission/admissionRouter.js";
 import { errorMiddleware } from "./src/utils/apiError.js";
+import studentRouter from "./src/modules/student/studentRouter.js";
 config(".env");
 const app = express();
 const port = process.env.PORT || 3000;
@@ -12,7 +13,7 @@ dbConnection();
 // all Apis
 
 app.use("/api/v1/admission", admissionRouter);
-
+app.use("/api/v1/student", studentRouter);
 app.use(errorMiddleware);
 app.listen(port, () => {
   console.log(`server is running on ${port}`);

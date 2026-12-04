@@ -12,14 +12,25 @@ export const welcomeAdmissionTemplate = (applicantName, studyProgram) => {
   };
 };
 
-export const approveAdmissionTemplate = (applicantName, studyProgram) => {
+export const approveAdmissionTemplate = (
+  applicantName,
+  studyProgram,
+  userId,
+  password,
+) => {
   return {
-    subject: "Admission Application Approved",
-    text: `Dear ${applicantName}, Congratulations! Your admission application for ${studyProgram} has been approved.`,
+    subject: "Admission Application Approved - Student Login Credentials",
+    text: `Dear ${applicantName}, Congratulations! Your admission application for ${studyProgram} has been approved.\n\nYour Student Portal Credentials:\nStudent ID: ${userId}\nPassword: ${password}\n\nPlease keep these credentials safe and change your password after logging in.`,
     html: `
       <h2>Admission Approved</h2>
       <p>Dear ${applicantName},</p>
       <p>Congratulations! Your admission application for <strong>${studyProgram}</strong> has been <strong>approved</strong>.</p>
+      <p>Your student account has been created. Use the following credentials to log in:</p>
+      <ul>
+        <li><strong>Student ID:</strong> ${userId}</li>
+        <li><strong>Password:</strong> ${password}</li>
+      </ul>
+      <p>Please keep these credentials safe and change your password after your first login.</p>
       <p>Best regards,<br/>LMS Admissions Team</p>
     `,
   };

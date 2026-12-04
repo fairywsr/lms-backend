@@ -1,9 +1,12 @@
 import mongoose from "mongoose";
 import Admission from "./admissionModel.js";
+import User from "../auth/authModel.js";
+import Student from "../student/studentModel.js";
 import { AsyncHandler } from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/apiResponse.js";
 import ErrorHandler from "../../utils/apiError.js";
 import { sendMail } from "../../middlewares/sendMail.js";
+import { generateCredentials } from "../../middlewares/generateCredentials.js";
 import {
   approveAdmissionTemplate,
   rejectAdmissionTemplate,
@@ -220,6 +223,42 @@ export const approveAdmission = AsyncHandler(async (req, res, next) => {
     return next(new ErrorHandler("application status already approve", 400));
   }
 
+  const existingUser = await User.findOne({ email: admission.applicantEmail });
+  if (existingUser) {
+    return next(new ErrorHandler("User account already exists for this email", 400));
+  }
+
+  const existingStudent = await Student.findOne({ admission: admission._id });
+  if (existingStudent) {
+    return next(new ErrorHandler("Student record already exists for this admission", 400));
+  }
+
+  let { userId, password } = generateCredentials();
+  while (await User.findOne({ userId })) {
+    ({ userId, password } = generateCredentials());
+  }
+
+  const user = await User.create({
+    userId,
+    email: admission.applicantEmail,
+    password,
+    role: "student",
+  });
+
+  let student;
+  try {
+    student = await Student.create({
+      user: user._id,
+      admission: admission._id,
+      studentId: userId,
+      department: req.body?.department || new mongoose.Types.ObjectId(),
+      program: req.body?.program || new mongoose.Types.ObjectId(),
+    });
+  } catch (error) {
+    await User.findByIdAndDelete(user._id);
+    throw error;
+  }
+
   admission.eligibilityStatus = "approve";
   await admission.save();
 
@@ -227,6 +266,8 @@ export const approveAdmission = AsyncHandler(async (req, res, next) => {
     const { subject, text, html } = approveAdmissionTemplate(
       admission.applicantName,
       admission.studyProgram,
+      userId,
+      password,
     );
     await sendMail({
       to: admission.applicantEmail,
@@ -238,7 +279,13 @@ export const approveAdmission = AsyncHandler(async (req, res, next) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, admission, "status approved successfuly"));
+    .json(
+      new ApiResponse(
+        200,
+        { admission, student },
+        "status approved successfuly",
+      ),
+    );
 });
 
 export const rejectAdmission = AsyncHandler(async (req, res, next) => {
