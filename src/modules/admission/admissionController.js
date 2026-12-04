@@ -7,6 +7,7 @@ import { sendMail } from "../../middlewares/sendMail.js";
 import {
   approveAdmissionTemplate,
   rejectAdmissionTemplate,
+  welcomeAdmissionTemplate,
 } from "../../middlewares/emailTemplates.js";
 
 export const newAdmission = AsyncHandler(async (req, res, next) => {
@@ -79,6 +80,17 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
     fscTotalMarks: fscTotal,
     studyProgram,
     eligibilityStatus,
+  });
+
+  const { subject, text, html } = welcomeAdmissionTemplate(
+    admission.applicantName,
+    admission.studyProgram,
+  );
+  await sendMail({
+    to: admission.applicantEmail,
+    subject,
+    text,
+    html,
   });
 
   const message =
