@@ -3,6 +3,11 @@ import Admission from "./admissionModel.js";
 import { AsyncHandler } from "../../utils/asyncHandler.js";
 import ApiResponse from "../../utils/apiResponse.js";
 import ErrorHandler from "../../utils/apiError.js";
+import { sendMail } from "../../middlewares/sendMail.js";
+import {
+  approveAdmissionTemplate,
+  rejectAdmissionTemplate,
+} from "../../middlewares/emailTemplates.js";
 
 export const newAdmission = AsyncHandler(async (req, res, next) => {
   const {
@@ -188,6 +193,11 @@ export const updateApplication = AsyncHandler(async (req, res, next) => {
 
 export const approveAdmission = AsyncHandler(async (req, res, next) => {
   const { id } = req.params;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return next(new ErrorHandler("Invalid application ID", 400));
+  }
+
   const admission = await Admission.findById(id);
 
   if (!admission) {
@@ -197,8 +207,22 @@ export const approveAdmission = AsyncHandler(async (req, res, next) => {
   if (admission.eligibilityStatus === "approve") {
     return next(new ErrorHandler("application status already approve", 400));
   }
+
   admission.eligibilityStatus = "approve";
   await admission.save();
+
+  if (admission.eligibilityStatus === "approve") {
+    const { subject, text, html } = approveAdmissionTemplate(
+      admission.applicantName,
+      admission.studyProgram,
+    );
+    await sendMail({
+      to: admission.applicantEmail,
+      subject,
+      text,
+      html,
+    });
+  }
 
   return res
     .status(200)
@@ -208,21 +232,35 @@ export const approveAdmission = AsyncHandler(async (req, res, next) => {
 export const rejectAdmission = AsyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
-  if (!id) {
-    return next(new ErrorHandler("Id not found", 404));
+  if (!mongoose.isValidObjectId(id)) {
+    return next(new ErrorHandler("Invalid application ID", 400));
   }
 
   const application = await Admission.findById(id);
 
   if (!application) {
-    return next(ErrorHandler("Application not found", 404));
+    return next(new ErrorHandler("Application not found", 404));
   }
-  if (!application.eligibilityStatus === "reject") {
-    return res.status(200)(ErrorHandler("Application already rejected", 404));
+
+  if (application.eligibilityStatus === "reject") {
+    return next(new ErrorHandler("Application already rejected", 400));
   }
 
   application.eligibilityStatus = "reject";
   await application.save();
+
+  if (application.eligibilityStatus === "reject") {
+    const { subject, text, html } = rejectAdmissionTemplate(
+      application.applicantName,
+      application.studyProgram,
+    );
+    await sendMail({
+      to: application.applicantEmail,
+      subject,
+      text,
+      html,
+    });
+  }
 
   return res
     .status(200)
