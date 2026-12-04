@@ -162,7 +162,7 @@ export const allAdmissions = AsyncHandler(async (req, res, next) => {
 
 export const admissionDetails = AsyncHandler(async (req, res, next) => {
   const { id } = req.body;
-  const admissionDetail = await Admission.findOne(id);
+  const admissionDetail = await Admission.findById(id);
 
   if (!admissionDetail) {
     return next(new ErrorHandler("application not found", 404));
@@ -225,12 +225,16 @@ export const approveAdmission = AsyncHandler(async (req, res, next) => {
 
   const existingUser = await User.findOne({ email: admission.applicantEmail });
   if (existingUser) {
-    return next(new ErrorHandler("User account already exists for this email", 400));
+    return next(
+      new ErrorHandler("User account already exists for this email", 400),
+    );
   }
 
   const existingStudent = await Student.findOne({ admission: admission._id });
   if (existingStudent) {
-    return next(new ErrorHandler("Student record already exists for this admission", 400));
+    return next(
+      new ErrorHandler("Student record already exists for this admission", 400),
+    );
   }
 
   let { userId, password } = generateCredentials();
