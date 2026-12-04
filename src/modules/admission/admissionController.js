@@ -93,7 +93,7 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
   );
 });
 
-export const applicationStatus = AsyncHandler(async (req, res, next) => {
+export const admissionStatus = AsyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
   if (!mongoose.isValidObjectId(id)) {
@@ -183,5 +183,54 @@ export const updateApplication = AsyncHandler(async (req, res, next) => {
     .status(200)
     .json(
       new ApiResponse(200, { application }, "Application updated successfully"),
+    );
+});
+
+export const approveAdmission = AsyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+  const admission = await Admission.findById(id);
+
+  if (!admission) {
+    return next(new ErrorHandler("application not found", 404));
+  }
+
+  if (admission.eligibilityStatus === "approve") {
+    return next(new ErrorHandler("application status already approve", 400));
+  }
+  admission.eligibilityStatus = "approve";
+  await admission.save();
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, admission, "status approved successfuly"));
+});
+
+export const rejectAdmission = AsyncHandler(async (req, res, next) => {
+  const { id } = req.params;
+
+  if (!id) {
+    return next(new ErrorHandler("Id not found", 404));
+  }
+
+  const application = await Admission.findById(id);
+
+  if (!application) {
+    return next(ErrorHandler("Application not found", 404));
+  }
+  if (!application.eligibilityStatus === "reject") {
+    return res.status(200)(ErrorHandler("Application already rejected", 404));
+  }
+
+  application.eligibilityStatus = "reject";
+  await application.save();
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { application },
+        "Application rejected successfully",
+      ),
     );
 });
