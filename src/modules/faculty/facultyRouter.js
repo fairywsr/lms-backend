@@ -12,12 +12,12 @@ import { authoriseRoles, isAuthenticatedUser } from "../../utils/auth.js";
 const facultyRouter = Router();
 
 facultyRouter.post(
-  "/",
+  "/create",
   isAuthenticatedUser,
   authoriseRoles("admin"),
   createFaculty,
 );
-facultyRouter.get("/", isAuthenticatedUser, getAllFaculties);
+facultyRouter.get("/all", isAuthenticatedUser, getAllFaculties);
 facultyRouter.get("/:id", isAuthenticatedUser, getSingleFaculty);
 facultyRouter.patch(
   "/:id",

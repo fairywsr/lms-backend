@@ -48,3 +48,27 @@ export const rejectAdmissionTemplate = (applicantName, studyProgram) => {
     `,
   };
 };
+
+export const facultyWelcomeTemplate = (
+  memberName,
+  facultyName,
+  userId,
+  password,
+) => {
+  return {
+    subject: "Welcome to LMS - Faculty Account Credentials",
+    text: `Dear ${memberName}, Welcome to LMS! Your faculty account for ${facultyName} has been created.\n\nYour Faculty Portal Credentials:\nFaculty ID: ${userId}\nPassword: ${password}\n\nPlease keep these credentials safe and change your password after logging in.`,
+    html: `
+      <h2>Welcome to LMS!</h2>
+      <p>Dear ${memberName},</p>
+      <p>Your faculty account for <strong>${facultyName}</strong> has been created.</p>
+      <p>Use the following credentials to log in:</p>
+      <ul>
+        <li><strong>Faculty ID:</strong> ${userId}</li>
+        <li><strong>Password:</strong> ${password}</li>
+      </ul>
+      <p>Please keep these credentials safe and change your password after your first login.</p>
+      <p>Best regards,<br/>LMS Admin Team</p>
+    `,
+  };
+};

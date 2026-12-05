@@ -13,10 +13,7 @@ export const createFaculty = AsyncHandler(async (req, res, next) => {
 
   if (!facultyName || !facultyCode || !email) {
     return next(
-      new ErrorHandler(
-        "facultyName, facultyCode, and email are required",
-        400,
-      ),
+      new ErrorHandler("facultyName, facultyCode, and email are required", 400),
     );
   }
 
@@ -183,6 +180,7 @@ export const toggleFacultyStatus = AsyncHandler(async (req, res, next) => {
     return next(new ErrorHandler("Faculty not found", 404));
   }
 
+  //   frontend toggle button (API call on toggle)
   faculty.isActive =
     req.body?.isActive !== undefined
       ? Boolean(req.body.isActive)
