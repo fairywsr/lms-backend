@@ -148,4 +148,5 @@ export const deleteStudentRecord = AsyncHandler(async (req, res, next) => {
     .status(200)
     .json(new ApiResponse(200, studentRecord, "student deleted successfully"));
 });
+
 // GET	/students/:id/academic-record	View academic history

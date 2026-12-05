@@ -2,6 +2,7 @@ import express from "express";
 import { config } from "dotenv";
 import { dbConnection } from "./src/database/db_connect.js";
 import admissionRouter from "./src/modules/admission/admissionRouter.js";
+import authRouter from "./src/modules/auth/authRouter.js";
 import { errorMiddleware } from "./src/utils/apiError.js";
 import studentRouter from "./src/modules/student/studentRouter.js";
 config(".env");
@@ -13,6 +14,7 @@ dbConnection();
 // all Apis
 
 app.use("/api/v1/admission", admissionRouter);
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/student", studentRouter);
 app.use(errorMiddleware);
 app.listen(port, () => {
