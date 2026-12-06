@@ -9,9 +9,14 @@ import {
   updateApplication,
 } from "./admissionController.js";
 import { authoriseRoles, isAuthenticatedUser } from "../../utils/auth.js";
+import { uploadImage } from "../../middlewares/upload.js";
 
 const admissionRouter = Router();
-admissionRouter.post("/admission-apply", newAdmission);
+admissionRouter.post(
+  "/admission-apply",
+  uploadImage("profilePicture", { folder: "lms/admissions", required: true }),
+  newAdmission,
+);
 admissionRouter.get("/my-application/:id", admissionStatus);
 admissionRouter.get(
   "/all-applications",

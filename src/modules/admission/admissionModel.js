@@ -63,6 +63,10 @@ const admissionSchema = new mongoose.Schema(
       required: [true, "Study program is required"],
       trim: true,
     },
+    profilePicture: {
+      public_id: String,
+      url: String,
+    },
     eligibilityStatus: {
       type: String,
       enum: ["pending", "approve", "reject", "eligible", "not_eligible"],

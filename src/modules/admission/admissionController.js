@@ -7,6 +7,7 @@ import ApiResponse from "../../utils/apiResponse.js";
 import ErrorHandler from "../../utils/apiError.js";
 import { sendMail } from "../../middlewares/sendMail.js";
 import { generateCredentials } from "../../middlewares/generateCredentials.js";
+import { deleteFromCloudinary } from "../../middlewares/upload.js";
 import {
   approveAdmissionTemplate,
   rejectAdmissionTemplate,
@@ -14,6 +15,12 @@ import {
 } from "../../middlewares/emailTemplates.js";
 
 export const newAdmission = AsyncHandler(async (req, res, next) => {
+  const cleanupUploadedFile = async () => {
+    if (req.uploadedFile?.public_id) {
+      await deleteFromCloudinary(req.uploadedFile.public_id).catch(() => {});
+    }
+  };
+
   const {
     applicantName,
     applicantEmail,
@@ -23,7 +30,11 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
     fscObtainedMarks,
     fscTotalMarks,
     studyProgram,
-  } = req.body;
+  } = req.body || {};
+
+  if (!req.uploadedFile) {
+    return next(new ErrorHandler("Profile picture is required", 400));
+  }
 
   if (
     !applicantName ||
@@ -35,6 +46,7 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
     fscTotalMarks === undefined ||
     !studyProgram
   ) {
+    await cleanupUploadedFile();
     return next(new ErrorHandler("All fields are required", 400));
   }
 
@@ -43,10 +55,12 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
   });
 
   if (isApplicationAlreadyExist) {
-    return next(new ErrorHandler(`Applicantion is in process please wait`));
+    await cleanupUploadedFile();
+    return next(new ErrorHandler(`Applicantion is in process please wait`, 400));
   }
   const cleanedCnic = String(applicantCnic).replaceAll("-", "").trim();
   if (!/^\d{13}$/.test(cleanedCnic)) {
+    await cleanupUploadedFile();
     return next(new ErrorHandler("CNIC must be exactly 13 digits", 400));
   }
 
@@ -67,23 +81,31 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
     matricObtained > matricTotal ||
     fscObtained > fscTotal
   ) {
+    await cleanupUploadedFile();
     return next(new ErrorHandler("Please provide valid marks", 400));
   }
 
   const fscPercentage = (fscObtained / fscTotal) * 100;
   const eligibilityStatus = fscPercentage > 60 ? "eligible" : "not_eligible";
 
-  const admission = await Admission.create({
-    applicantName,
-    applicantEmail,
-    applicantCnic: cleanedCnic,
-    matricObtainedMarks: matricObtained,
-    matricTotalMarks: matricTotal,
-    fscObtainedMarks: fscObtained,
-    fscTotalMarks: fscTotal,
-    studyProgram,
-    eligibilityStatus,
-  });
+  let admission;
+  try {
+    admission = await Admission.create({
+      applicantName,
+      applicantEmail,
+      applicantCnic: cleanedCnic,
+      matricObtainedMarks: matricObtained,
+      matricTotalMarks: matricTotal,
+      fscObtainedMarks: fscObtained,
+      fscTotalMarks: fscTotal,
+      studyProgram,
+      profilePicture: req.uploadedFile,
+      eligibilityStatus,
+    });
+  } catch (error) {
+    await cleanupUploadedFile();
+    throw error;
+  }
 
   const { subject, text, html } = welcomeAdmissionTemplate(
     admission.applicantName,
@@ -257,6 +279,7 @@ export const approveAdmission = AsyncHandler(async (req, res, next) => {
       studentId: userId,
       department: req.body?.department || new mongoose.Types.ObjectId(),
       program: req.body?.program || new mongoose.Types.ObjectId(),
+      profilePicture: admission.profilePicture || undefined,
     });
   } catch (error) {
     await User.findByIdAndDelete(user._id);
