@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const semesterSchema = mongoose.Schema(
+const semesterSchema = new mongoose.Schema(
   {
     program: {
       type: mongoose.Schema.Types.ObjectId,
