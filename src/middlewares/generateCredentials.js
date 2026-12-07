@@ -31,5 +31,5 @@ export const generateTeacherCredentials = () => {
   const randomDigits = crypto.randomInt(100000, 999999);
   const userId = `TCH-${year}-${randomDigits}`;
 
-  return { userId, password: createPassword() };
+  return { userId, teacherId: userId, password: createPassword() };
 };

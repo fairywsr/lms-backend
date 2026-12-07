@@ -39,12 +39,14 @@ teacherRouter.get(
 teacherRouter.get(
   "/department/:departmentId",
   isAuthenticatedUser,
+  authoriseRoles("admin"),
   getTeachersByDepartment,
 );
 
 teacherRouter.get(
   "/faculty/:facultyId",
   isAuthenticatedUser,
+  authoriseRoles("admin"),
   getTeachersByFaculty,
 );
 

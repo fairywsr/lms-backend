@@ -92,9 +92,9 @@ export const createTeacher = AsyncHandler(async (req, res, next) => {
     );
   }
 
-  let { userId, password } = generateTeacherCredentials();
+  let { userId, teacherId, password } = generateTeacherCredentials();
   while (await User.findOne({ userId })) {
-    ({ userId, password } = generateTeacherCredentials());
+    ({ userId, teacherId, password } = generateTeacherCredentials());
   }
 
   const user = await User.create({
@@ -108,7 +108,7 @@ export const createTeacher = AsyncHandler(async (req, res, next) => {
   try {
     teacher = await Teacher.create({
       user: user._id,
-      teacherId: userId,
+      teacherId,
       name: name.trim(),
       email: normalizedEmail,
       phone: phone?.trim(),
@@ -130,7 +130,7 @@ export const createTeacher = AsyncHandler(async (req, res, next) => {
   const { subject, text, html } = teacherWelcomeTemplate(
     teacher.name,
     departmentDoc.departmentName,
-    teacher.teacherId,
+    teacher.teacherId || teacherId,
     password,
   );
 
