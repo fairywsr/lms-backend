@@ -25,3 +25,11 @@ export const generateFacultyCredentials = () => {
 
   return { userId, password: createPassword() };
 };
+
+export const generateTeacherCredentials = () => {
+  const year = new Date().getFullYear();
+  const randomDigits = crypto.randomInt(100000, 999999);
+  const userId = `TCH-${year}-${randomDigits}`;
+
+  return { userId, password: createPassword() };
+};

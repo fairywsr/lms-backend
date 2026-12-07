@@ -72,3 +72,27 @@ export const facultyWelcomeTemplate = (
     `,
   };
 };
+
+export const teacherWelcomeTemplate = (
+  teacherName,
+  departmentName,
+  teacherId,
+  password,
+) => {
+  return {
+    subject: "Welcome to LMS - University Teacher Account Credentials",
+    text: `Dear ${teacherName}, Welcome to LMS! Your teacher account for ${departmentName} has been created.\n\nYour University Teacher Portal Credentials:\nTeacher ID: ${teacherId}\nPassword: ${password}\n\nPlease keep these credentials safe and change your password after logging in.`,
+    html: `
+      <h2>Welcome to LMS!</h2>
+      <p>Dear ${teacherName},</p>
+      <p>Your university teacher account for <strong>${departmentName}</strong> has been created.</p>
+      <p>Use the following credentials to log in:</p>
+      <ul>
+        <li><strong>Teacher ID:</strong> ${teacherId}</li>
+        <li><strong>Password:</strong> ${password}</li>
+      </ul>
+      <p>Please keep these credentials safe and change your password after your first login.</p>
+      <p>Best regards,<br/>LMS Admin Team</p>
+    `,
+  };
+};
