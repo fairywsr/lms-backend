@@ -13,6 +13,7 @@ import courseRouter from "./src/modules/course/courseRouter.js";
 import teacherRouter from "./src/modules/teachers/teacherRouter.js";
 import courseAssignmentRouter from "./src/modules/courseAssignment/courseAssignmentRouter.js";
 import courseEnrollmentRouter from "./src/modules/courseEnrollment/courseEnrollmentRouter.js";
+import attendanceRouter from "./src/modules/attendance/attendanceRouter.js";
 config(".env");
 const app = express();
 const port = process.env.PORT || 3000;
@@ -32,6 +33,7 @@ app.use("/api/v1/courses", courseRouter);
 app.use("/api/v1/teachers", teacherRouter);
 app.use("/api/v1/course-assignments", courseAssignmentRouter);
 app.use("/api/v1/course-enrollments", courseEnrollmentRouter);
+app.use("/api/v1/attendance", attendanceRouter);
 app.use(errorMiddleware);
 app.listen(port, () => {
   console.log(`server is running on ${port}`);
