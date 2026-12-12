@@ -14,6 +14,7 @@ import {
   welcomeAdmissionTemplate,
 } from "../../middlewares/emailTemplates.js";
 
+// new admission Api --students
 export const newAdmission = AsyncHandler(async (req, res, next) => {
   const cleanupUploadedFile = async () => {
     if (req.uploadedFile?.public_id) {
@@ -56,7 +57,9 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
 
   if (isApplicationAlreadyExist) {
     await cleanupUploadedFile();
-    return next(new ErrorHandler(`Applicantion is in process please wait`, 400));
+    return next(
+      new ErrorHandler(`Applicantion is in process please wait`, 400),
+    );
   }
   const cleanedCnic = String(applicantCnic).replaceAll("-", "").trim();
   if (!/^\d{13}$/.test(cleanedCnic)) {
@@ -134,7 +137,7 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
     ),
   );
 });
-
+// admission status api--students
 export const admissionStatus = AsyncHandler(async (req, res, next) => {
   const { id } = req.params;
 
@@ -163,7 +166,7 @@ export const admissionStatus = AsyncHandler(async (req, res, next) => {
       ),
     );
 });
-
+// all admission for admin
 export const allAdmissions = AsyncHandler(async (req, res, next) => {
   const admissions = await Admission.find().sort({ createdAt: -1 });
 
@@ -181,7 +184,7 @@ export const allAdmissions = AsyncHandler(async (req, res, next) => {
       ),
     );
 });
-
+// admission details api-admin
 export const admissionDetails = AsyncHandler(async (req, res, next) => {
   const { id } = req.body;
   const admissionDetail = await Admission.findById(id);
