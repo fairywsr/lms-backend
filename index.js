@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import { config } from "dotenv";
 import { dbConnection } from "./src/database/db_connect.js";
 import admissionRouter from "./src/modules/admission/admissionRouter.js";
@@ -21,10 +22,20 @@ import assignmentRouter, {
   assignmentSubmissionRouter,
 } from "./src/modules/assignments/assignmentRouter.js";
 config(".env");
+
 const app = express();
 const port = process.env.PORT || 3000;
 app.use(express.json());
 dbConnection();
+
+app.use(
+  cors({
+    origin: "https://your-frontend.com",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  }),
+);
 
 // all Apis
 
