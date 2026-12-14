@@ -3,8 +3,7 @@ import multer from "multer";
 import ErrorHandler from "../utils/apiError.js";
 
 const configureCloudinary = () => {
-  const cloudName =
-    process.env.CLOUDINARY_CLOUD_NAME || process.env.CLOUD_NAME;
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME || process.env.CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret =
     process.env.CLOUDINARY_API_SECRET || process.env.CLOUDINARY_SECRET;
@@ -39,10 +38,7 @@ const fileFilter = (req, file, cb) => {
     cb(null, true);
   } else {
     cb(
-      new ErrorHandler(
-        "Only JPEG, PNG, and WEBP image files are allowed",
-        400,
-      ),
+      new ErrorHandler("Only JPEG, PNG, and WEBP image files are allowed", 400),
       false,
     );
   }

@@ -121,11 +121,6 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
     html,
   });
 
-  const message =
-    eligibilityStatus === "eligible"
-      ? "Admission application submitted. Applicant is eligible."
-      : "Admission application submitted. Applicant is not eligible.";
-
   return res.status(201).json(
     new ApiResponse(
       201,
@@ -133,7 +128,7 @@ export const newAdmission = AsyncHandler(async (req, res, next) => {
         admission,
         fscPercentage: Number(fscPercentage.toFixed(2)),
       },
-      message,
+      "Admission application submitted successfully",
     ),
   );
 });
